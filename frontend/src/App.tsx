@@ -63,11 +63,9 @@ function App() {
                     ? { border: "1px solid #38bdf8" }
                     : undefined
                 }
+                onClick={() => selectObject(object.id)}
               >
                 <span>{object.id}</span>
-                <button type="button" onClick={() => selectObject(object.id)}>
-                  Focus
-                </button>
               </div>
             ))}
             {!objects.length && !loading && <p>No objects in scene.</p>}
