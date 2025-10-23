@@ -1,5 +1,5 @@
-import { Suspense, useMemo } from "react";
-import { Canvas } from "@react-three/fiber";
+import { Suspense, useCallback, useMemo } from "react";
+import { Canvas, ThreeEvent } from "@react-three/fiber";
 import { OrbitControls, Environment, ContactShadows } from "@react-three/drei";
 import { Asset, SceneObject } from "../types";
 
@@ -19,18 +19,26 @@ function SceneObjectMesh(props: {
   const { asset, object, isSelected, onSelect } = props;
   const color = isSelected ? "#38bdf8" : "#f1f5f9";
 
+  const handleClick = useCallback(
+    (event: ThreeEvent<MouseEvent>) => {
+      event.stopPropagation(); // Prevent the ground plane from clearing the selection.
+      onSelect(object.id);
+    },
+    [object.id, onSelect],
+  );
+
   const geometry = useMemo(() => {
     switch (asset.geometry) {
       case "sphere":
         return (
-          <mesh position={object.position} onClick={() => onSelect(object.id)}>
+          <mesh position={object.position} onClick={handleClick}>
             <sphereGeometry args={[1, 32, 32]} />
             <meshStandardMaterial color={color} />
           </mesh>
         );
       case "cone":
         return (
-          <mesh position={object.position} onClick={() => onSelect(object.id)}>
+          <mesh position={object.position} onClick={handleClick}>
             <coneGeometry args={[1, 2, 32]} />
             <meshStandardMaterial color={color} />
           </mesh>
@@ -38,13 +46,13 @@ function SceneObjectMesh(props: {
       case "box":
       default:
         return (
-          <mesh position={object.position} onClick={() => onSelect(object.id)}>
+          <mesh position={object.position} onClick={handleClick}>
             <boxGeometry args={[1.5, 1.5, 1.5]} />
             <meshStandardMaterial color={color} />
           </mesh>
         );
     }
-  }, [asset.geometry, color, object.id, object.position, onSelect, isSelected]);
+  }, [asset.geometry, color, handleClick, object.position]);
 
   return geometry;
 }
