@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { ObjectCanvas } from "./components/ObjectCanvas";
 import { ObjectControls } from "./components/ObjectControls";
 import { useScene } from "./hooks/useScene";
@@ -13,6 +13,7 @@ function App() {
     selectObject,
     addObject,
     updateObjectPosition,
+    removeObject,
   } = useScene();
 
   const selectedObject = useMemo(
@@ -27,6 +28,20 @@ function App() {
         : undefined,
     [assets, selectedObject],
   );
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Delete" && selectedObjectId) {
+        removeObject(selectedObjectId);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [removeObject, selectedObjectId]);
 
   return (
     <div className="app-container">
@@ -49,26 +64,6 @@ function App() {
               </div>
             ))}
             {!assets.length && !loading && <p>No assets available.</p>}
-          </div>
-        </section>
-        <section>
-          <h2>Scene Objects</h2>
-          <div className="asset-list">
-            {objects.map((object) => (
-              <div
-                key={object.id}
-                className="asset-card"
-                style={
-                  object.id === selectedObjectId
-                    ? { border: "1px solid #38bdf8" }
-                    : undefined
-                }
-                onClick={() => selectObject(object.id)}
-              >
-                <span>{object.id}</span>
-              </div>
-            ))}
-            {!objects.length && !loading && <p>No objects in scene.</p>}
           </div>
         </section>
       </aside>

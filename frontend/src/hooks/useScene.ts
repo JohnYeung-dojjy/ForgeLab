@@ -18,6 +18,7 @@ interface UseSceneState {
   selectObject: (id: string | null) => void;
   addObject: (assetId: string) => void;
   updateObjectPosition: (id: string, position: [number, number, number]) => void;
+  removeObject: (id: string) => void;
 }
 
 export function useScene(): UseSceneState {
@@ -80,6 +81,11 @@ export function useScene(): UseSceneState {
     [],
   );
 
+  const removeObject = useCallback((id: string) => {
+    setObjects((prev) => prev.filter((object) => object.id !== id));
+    setSelectedObjectId((prev) => (prev === id ? null : prev));
+  }, []);
+
   return useMemo(
     () => ({
       assets,
@@ -90,6 +96,7 @@ export function useScene(): UseSceneState {
       selectObject,
       addObject,
       updateObjectPosition,
+      removeObject,
     }),
     [
       assets,
@@ -100,6 +107,7 @@ export function useScene(): UseSceneState {
       selectObject,
       addObject,
       updateObjectPosition,
+      removeObject,
     ],
   );
 }
